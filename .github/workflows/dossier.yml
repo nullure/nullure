@@ -16,7 +16,8 @@ jobs:
       - name: Fetch public domain Napoleon portrait
         run: |
           mkdir -p assets
-          curl -fL --retry 3 -A 'nullure-profile/1.0' 'https://commons.wikimedia.org/wiki/Special:FilePath/Napoleon%20Bonaparte%20by%20Jacques-Louis%20David.jpg' -o /tmp/napoleon.jpg
+          if [ -s assets/bust.png ]; then exit 0; fi
+          curl -fL --retry 3 -A 'nullure-profile/1.0' 'https://commons.wikimedia.org/wiki/Special:FilePath/Jacques-Louis%20David%20-%20The%20Emperor%20Napoleon%20in%20His%20Study%20at%20the%20Tuileries%20-%20Google%20Art%20Project.jpg' -o /tmp/napoleon.jpg
           python -c "from PIL import Image; Image.open('/tmp/napoleon.jpg').convert('RGB').save('assets/bust.png')"
       - run: python _src/build.py
       - run: |
