@@ -1,0 +1,27 @@
+name: Render profile
+on:
+  push:
+    paths: ['_src/**', '.github/workflows/dossier.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Fetch public domain Napoleon portrait
+        run: |
+          mkdir -p assets
+          curl -fL --retry 3 -A 'nullure-profile/1.0' 'https://commons.wikimedia.org/wiki/Special:FilePath/Napoleon%20Bonaparte%20by%20Jacques-Louis%20David.jpg' -o /tmp/napoleon.jpg
+          python -c "from PIL import Image; Image.open('/tmp/napoleon.jpg').convert('RGB').save('assets/bust.png')"
+      - run: python _src/build.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets
+          git diff --cached --quiet || git commit -m 'Refresh profile assets'
+          git push
