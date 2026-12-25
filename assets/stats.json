@@ -1,5 +1,5 @@
 {
- "total": 1551,
+ "total": 1556,
  "active": 370,
  "best": {
   "date": "2026-12-16",
@@ -14,10 +14,9 @@
  "followers": 117,
  "uptime": "5Y 8M",
  "stamp": "20261225",
- "moonmark_merged": 0,
  "stars": {
-  "nullure/openmemory": 4,
-  "nullure/neuropil0t": 1,
-  "nullure/moonmark": 1
+  "CaviraOSS/LongMemory": 4655,
+  "CaviraOSS/Akashic": 189,
+  "CaviraOSS/SecuPrompt": 13
  }
 }

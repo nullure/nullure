@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Build the dossier profile assets. Fetches live stats, renders HTML -> PNG via headless Chrome."""
+"""Build the dossier profile assets. Fetches live stats, renders HTML -> PNG via headless Chrome.
+
+Adapted from github.com/rjdotdev/rjdotdev/_src/build.py (see README.md attribution).
+"""
 import json, re, os, subprocess, hashlib, math, datetime, urllib.request, base64, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 import sys; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 SRC, OUT, RENDER = ROOT/'_src', ROOT/'assets', ROOT/'_src'/'render'
 RENDER.mkdir(exist_ok=True)
-OUT.mkdir(exist_ok=True)
 UA = {'User-Agent': 'nullure-profile-build'}
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read().decode()
 
 # ---------- live data ----------
-user = json.loads(get('https://api.github.com/users/nullure'))
-html = get('https://github.com/users/nullure/contributions')
+USER, HANDLE = 'nullure', 'nullure'
+user = json.loads(get(f'https://api.github.com/users/{USER}'))
+html = get(f'https://github.com/users/{USER}/contributions')
 cells = {}
 for m in re.finditer(r'data-date="([\d-]+)" id="contribution-day-component-(\d+)-(\d+)" data-level="(\d)"', html):
     cells[(int(m[2]), int(m[3]))] = dict(date=m[1], row=int(m[2]), col=int(m[3]), level=int(m[4]), count=0)
@@ -27,9 +30,8 @@ streak = run = 0
 for d in days:
     run = run + 1 if d['count'] else 0; streak = max(streak, run)
 repos = {}
-for full in ['nullure/openmemory', 'nullure/neuropil0t', 'nullure/moonmark']:
+for full in ['CaviraOSS/LongMemory', 'CaviraOSS/Akashic', 'CaviraOSS/SecuPrompt']:
     repos[full] = json.loads(get(f'https://api.github.com/repos/{full}'))
-rk = json.loads(get('https://api.github.com/search/issues?q=repo:nullure/moonmark+is:pr+author:nullure+is:merged&per_page=1'))['total_count']
 created = datetime.date.fromisoformat(user['created_at'][:10]); today = datetime.date.today()
 months = (today.year - created.year) * 12 + today.month - created.month - (today.day < created.day)
 uptime = f"{months//12}Y {months%12}M"
@@ -37,23 +39,22 @@ stamp = today.strftime('%Y%m%d')
 def kfmt(n): return f"{n/1000:.1f}k".replace('.0k', 'k') if n >= 1000 else str(n)
 best_label = datetime.date.fromisoformat(best['date']).strftime('%d %b').upper()
 stats = dict(total=total, active=active, best=best, streak=streak, repos=user['public_repos'],
-             following=user['following'], followers=user['followers'], uptime=uptime, stamp=stamp, moonmark_merged=rk,
+             following=user['following'], followers=user['followers'], uptime=uptime, stamp=stamp,
              stars={k: v['stargazers_count'] for k, v in repos.items()})
 json.dump(stats, open(OUT/'stats.json', 'w'), indent=1, default=str)
 print(stats)
 
-import sys
 SVG_ONLY = '--svg-only' in sys.argv
 # ---------- avatar ----------
-av = b'' if SVG_ONLY else urllib.request.urlopen(urllib.request.Request('https://github.com/nullure.png?size=240', headers=UA), timeout=30).read()
+av = b'' if SVG_ONLY else urllib.request.urlopen(urllib.request.Request(f'https://github.com/{USER}.png?size=240', headers=UA), timeout=30).read()
 if not SVG_ONLY: open(OUT/'avatar.png', 'wb').write(av)
 
 def b64(p): return 'data:image/png;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
-BUST, EMBLEM, AVATAR = b64(OUT/'bust.png'), b64(OUT/'avatar.png'), b64(OUT/'avatar.png')
+BUST, EMBLEM, AVATAR = b64(OUT/'bust.png'), b64(OUT/'emblem.png'), b64(OUT/'avatar.png')
 
 # ---------- palette ----------
-NAVY, NAVY2, CREAM, TAN, BROWN, RUST, SLATE = '#000000', '#080808', '#e0e0e0', '#568cff', '#244c91', '#c95634', '#8b8f9c'
-STRIP = ['#151515','#292929','#454545','#666666','#888888','#aaaaaa','#cccccc','#e0e0e0','#10234a','#244c91','#568cff','#91b6ff']
+BG, NAVY, NAVY2, CREAM, TAN, BROWN, RUST, SLATE = '#000000', '#000000', '#0c0e12', '#eceff2', '#7ea6d8', '#3f5f85', '#a7c2e3', '#8c949f'
+STRIP = ['#2b3038', '#7ea6d8', '#b9c3cf', '#eceff2', '#4a525e', '#9ebde0', '#1c2128', '#dbe1e8', '#667384', '#8ea6c2', '#384756', '#f3f5f7']
 
 def barcode(seed, w, h, color):
     hx = hashlib.sha256(seed.encode()).digest() * 12; x = 0; i = 0; bars = []
@@ -78,54 +79,59 @@ def strip(w, h):
 BASE_CSS = f"""
 @font-face{{font-family:S;src:local('Source Serif Pro Semibold'),local('SourceSerifPro-Semibold');font-weight:600}}
 *{{box-sizing:border-box;margin:0;padding:0}}
-html,body{{background:transparent;-webkit-font-smoothing:antialiased}}
-body{{font-family:'DejaVu Sans Mono',monospace;color:{CREAM}}}
-.serif{{font-family:'DejaVu Serif',serif}}
-.mono{{font-family:'DejaVu Sans Mono',monospace}}
-.frame{{position:relative;overflow:hidden;background:#000}}
-.light .frame{{background:{NAVY};border-radius:18px}}
-.light .frame:after{{content:'';position:absolute;inset:9px;border:1px solid rgba(224,224,224,.28);border-radius:11px;pointer-events:none}}
+html,body{{background:{BG};-webkit-font-smoothing:antialiased}}
+body{{font-family:'IBM Plex Mono',monospace;color:{CREAM}}}
+.serif{{font-family:'Source Serif Pro',serif}}
+.mono{{font-family:'IBM Plex Mono',monospace}}
+.frame{{position:relative;overflow:hidden;background:{BG}}}
 .lbl{{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:{TAN}}}
 .row{{display:flex;align-items:baseline;gap:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;line-height:21px}}
 .row .k{{color:{CREAM};font-weight:600;white-space:nowrap}}
-.row .lead{{flex:1;border-bottom:1px solid rgba(224,224,224,.30);transform:translateY(-4px)}}
+.row .lead{{flex:1;border-bottom:1px solid rgba(236,239,242,.30);transform:translateY(-4px)}}
 .row .v{{color:{CREAM};text-transform:none;letter-spacing:.04em;white-space:nowrap}}
 """
 
 def page(body, w, h, mode):
     return f"<!doctype html><html><head><meta charset=utf-8><style>{BASE_CSS}</style></head><body class='{mode}' style='width:{w}px;height:{h}px'>{body}</body></html>"
 
+DISCIPLINES = ['Artificial Intelligence', 'OSINT', 'CyberSecurity']
+
 def hero(mode):
     W, H = 900, 520
-    rows = [('Name', 'nullure'), ('Handle', 'github.com/nullure'), ('Signal', 'github.com/nullure'), ('Focus', 'Artificial Intelligence · OSINT · CyberSecurity')]
+    rows = [('Name', 'Morven'), ('Handle', 'github.com/nullure'), ('Signal', 'cavira.app/people/nullure'), ('Focus', 'AI · OSINT · CyberSecurity')]
     rows_html = ''.join(f"<div class='row'><span class='k'>{k}</span><span class='lead'></span><span class='v'>{v}</span></div>" for k, v in rows)
+    disciplines = ''.join(f'<div class="serif" style="font-weight:600;font-size:24px;line-height:31px;letter-spacing:-.2px;color:{CREAM}">{d}</div>' for d in DISCIPLINES)
     return page(f"""
 <div class='frame' style='width:{W}px;height:{H}px'>
-  <img src='{BUST}' style='position:absolute;right:6px;top:8px;height:{H-8}px;max-width:390px;object-fit:contain;filter:grayscale(1)'>
-  <div style='position:absolute;right:20px;top:228px;width:420px;height:7px;background:linear-gradient(90deg,rgba(224,224,224,0),rgba(224,224,224,.55) 40%,rgba(224,224,224,.15) 80%,rgba(224,224,224,0));mix-blend-mode:screen'></div>
-  <div style='position:absolute;right:20px;top:238px;width:300px;height:2px;background:linear-gradient(90deg,rgba(224,224,224,0),rgba(224,224,224,.4),rgba(224,224,224,0))'></div>
-  <div class='lbl' style='position:absolute;left:24px;top:40px;bottom:40px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;white-space:nowrap;letter-spacing:.2em;font-size:9px;color:rgba(224,224,224,.55)'>nullure &nbsp;·&nbsp; build {stamp[:4]}.{stamp[4:6]} &nbsp;·&nbsp; software</div>
+  <img src='{BUST}' style='position:absolute;right:6px;top:8px;height:{H-8}px'>
+  <div style='position:absolute;right:20px;top:228px;width:420px;height:7px;background:linear-gradient(90deg,rgba(236,239,242,0),rgba(236,239,242,.55) 40%,rgba(236,239,242,.15) 80%,rgba(236,239,242,0));mix-blend-mode:screen'></div>
+  <div style='position:absolute;right:20px;top:238px;width:300px;height:2px;background:linear-gradient(90deg,rgba(236,239,242,0),rgba(236,239,242,.4),rgba(236,239,242,0))'></div>
+  <div class='lbl' style='position:absolute;left:24px;top:40px;bottom:40px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;white-space:nowrap;letter-spacing:.2em;font-size:9px;color:rgba(236,239,242,.55)'>Morven &nbsp;·&nbsp; build {stamp[:4]}.{stamp[4:6]} &nbsp;·&nbsp; AI · OSINT · CyberSecurity</div>
   <div class='lbl' style='position:absolute;left:62px;top:38px'>· profile dossier</div>
-  
-  <div class='serif' style='position:absolute;left:60px;top:96px;font-weight:700;font-size:62px;line-height:1;color:{TAN};letter-spacing:-1px'>nullure</div>
+  <div class='serif' style='position:absolute;left:60px;top:96px;font-weight:700;font-size:68px;line-height:1;color:{TAN};letter-spacing:-1.5px'>nullure</div>
+  <div style='position:absolute;right:340px;top:84px;text-align:right'>
+    <div class='lbl' style='font-size:9px;letter-spacing:.26em;margin-bottom:5px'>· disciplines</div>
+    {disciplines}
+  </div>
   <div class='mono' style='position:absolute;left:62px;top:196px;font-size:13px;color:{CREAM};letter-spacing:.06em'>@nullure &nbsp;·</div>
-  <div class='serif' style='position:absolute;left:62px;top:218px;font-style:italic;font-weight:600;font-size:18px;color:{CREAM}'>My bugs are many, my fixes are none.</div>
+  <div class='serif' style='position:absolute;left:62px;top:218px;font-style:italic;font-weight:600;font-size:20px;color:{CREAM}'>My bugs are many, my fixes are none.</div>
   <div style='position:absolute;left:62px;top:250px;width:6px;height:6px;border-radius:50%;background:{TAN}'></div>
-  <div style='position:absolute;left:62px;top:300px;width:430px'>{rows_html}</div>
+  <div style='position:absolute;left:62px;top:300px;width:350px'>{rows_html}</div>
   <div style='position:absolute;left:62px;top:396px'>{wavy(350, 10, TAN)}</div>
   <div class='mono' style='position:absolute;left:62px;top:414px;font-size:11px;letter-spacing:.12em;color:{CREAM}'>{total} CONTRIB · {active} ACTIVE DAYS · {user['public_repos']} PUBLIC REPOS</div>
   <div style='position:absolute;left:62px;top:436px'>{strip(350, 12)}</div>
   <div style='position:absolute;left:62px;top:454px'>{barcode('nullure'+stamp, 350, 24, TAN)}</div>
   <div class='lbl' style='position:absolute;left:62px;top:484px;font-size:9px;color:{CREAM}'>NULLURE-{stamp}</div>
-  <div class='lbl' style='position:absolute;right:186px;top:458px;font-size:9px'>signal</div>
-  <div style='position:absolute;right:30px;top:472px'>{signal(196, 24, TAN)}</div>
-  <div class='lbl' style='position:absolute;right:30px;top:458px;font-size:9px;color:{CREAM}'>uptime {uptime}</div>
+  <div style='position:absolute;right:14px;bottom:18px;width:360px;height:48px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.62) 30%,rgba(0,0,0,.72))'></div>
+  <div class='lbl' style='position:absolute;right:186px;top:458px;font-size:9px;text-shadow:0 1px 3px #000'>signal</div>
+  <div style='position:absolute;right:30px;top:472px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))'>{signal(196, 24, TAN)}</div>
+  <div class='lbl' style='position:absolute;right:30px;top:458px;font-size:9px;color:{CREAM};text-shadow:0 1px 3px #000'>uptime {uptime}</div>
 </div>""", W, H, mode), W, H
 
 def fastfetch(mode):
     W, H = 900, 330
-    info = [('Host', 'nullure'), ('OS', 'Linux'), ('Shell', 'zsh · fish'),
-            ('Stack', 'Rust · TypeScript · Python'), ('Repos', f"{user['public_repos']} public"),
+    info = [('Host', 'Morven'), ('OS', 'Linux · KDE Plasma'), ('Shell', 'zsh'),
+            ('Stack', 'TypeScript · Python · Java'), ('Repos', f"{user['public_repos']} public"),
             ('Contrib', f"{total} · last year"), ('Streak', f"{streak} days · best {best['count']} on {best_label.title()}"),
             ('Uptime', f"{uptime.lower()} on GitHub")]
     rows = ''.join(f"<div class='row' style='line-height:22px'><span class='k' style='width:74px;color:{TAN}'>{k}</span><span class='v'>{v}</span></div>" for k, v in info)
@@ -137,33 +143,32 @@ def fastfetch(mode):
   <div style='position:absolute;left:330px;top:62px;width:520px'>
     <div style='display:flex;align-items:center;gap:14px;margin-bottom:8px'>
       <img src='{AVATAR}' style='width:42px;height:42px;border-radius:50%;border:1px solid {TAN};object-fit:cover'>
-      <div><div class='serif' style='font-weight:700;font-size:24px;line-height:1;color:{CREAM}'>nullure<span style='color:{TAN}'>@</span>github</div>
+      <div><div class='serif' style='font-weight:700;font-size:24px;line-height:1;color:{CREAM}'>Morven<span style='color:{TAN}'>@</span>github</div>
       <div class='lbl' style='font-size:9px;margin-top:4px'>specimen · nullure · {stamp}</div></div>
     </div>
-    <div style='border-top:1px solid rgba(224,224,224,.3);margin:6px 0 8px;width:440px'></div>
+    <div style='border-top:1px solid rgba(236,239,242,.3);margin:6px 0 8px;width:440px'></div>
     {rows}
     <div style='margin-top:12px;font-size:0'>{blocks}</div>
   </div>
-  <div style='position:absolute;right:34px;top:30px'>{barcode('ff'+stamp, 120, 14, 'rgba(86,140,255,.8)')}</div>
+  <div style='position:absolute;right:34px;top:30px'>{barcode('ff'+stamp, 120, 14, 'rgba(126,166,216,.8)')}</div>
 </div>""", W, H, mode), W, H
 
 PROJ = [
-    ('01', 'openmemory', 'nullure/openmemory', 'Open-source project', None),
-    ('02', 'neuropil0t', 'nullure/neuropil0t', 'Open-source project', None),
-    ('03', 'moonmark', 'nullure/moonmark', 'Open-source project', f'{rk} merged'),
+    ('01', 'LongMemory', 'CaviraOSS/LongMemory', 'Local persistent memory<br>for LLM applications.', None),
+    ('02', 'Akashic', 'CaviraOSS/Akashic', 'Open-source Palantir alternative<br>for complex data.', None),
+    ('03', 'SecuPrompt', 'CaviraOSS/SecuPrompt', 'Protect your AI from<br>prompt injection.', None),
 ]
 def card(i, mode):
     idx, name, full, desc, extra = PROJ[i]; W, H = 292, 168
     meta = f"★ {kfmt(stats['stars'][full])}" + (f" &nbsp;·&nbsp; {extra}" if extra else '')
-    border = '' if mode == 'light' else f"border-top:1px solid rgba(224,224,224,.45);"
     return page(f"""
 <div class='frame' style='width:{W}px;height:{H}px'>
-  <div style='position:absolute;left:20px;right:20px;top:18px;{border}padding-top:12px;display:flex;justify-content:space-between'>
+  <div style='position:absolute;left:20px;right:20px;top:18px;border-top:1px solid rgba(236,239,242,.45);padding-top:12px;display:flex;justify-content:space-between'>
     <span class='lbl' style='font-size:9px'>{idx} / ls ./public</span>
-    {barcode(name, 54, 10, 'rgba(86,140,255,.75)')}
+    {barcode(name, 54, 10, 'rgba(126,166,216,.75)')}
   </div>
   <div class='serif' style='position:absolute;left:20px;top:50px;font-weight:600;font-size:32px;color:{CREAM};letter-spacing:-.5px'>{name}<span style='color:{TAN}'>/</span></div>
-  <div class='mono' style='position:absolute;left:20px;top:94px;font-size:11px;line-height:16px;color:rgba(224,224,224,.82)'>{desc}</div>
+  <div class='mono' style='position:absolute;left:20px;top:94px;font-size:11px;line-height:16px;color:rgba(236,239,242,.82)'>{desc}</div>
   <div class='lbl' style='position:absolute;left:20px;bottom:16px;font-size:9px;letter-spacing:.18em;color:{CREAM}'>{meta}</div>
   <div class='lbl' style='position:absolute;right:20px;bottom:16px;font-size:9px;letter-spacing:.18em'>{full.split('/')[0]} ↗</div>
 </div>""", W, H, mode), W, H
@@ -172,21 +177,17 @@ def footer(mode):
     W, H = 900, 96
     return page(f"""
 <div class='frame' style='width:{W}px;height:{H}px'>
-  <div style='position:absolute;left:40px;right:40px;top:30px'>{wavy(820, 8, 'rgba(86,140,255,.7)', 14)}</div>
+  <div style='position:absolute;left:40px;right:40px;top:30px'>{wavy(820, 8, 'rgba(126,166,216,.7)', 14)}</div>
   <div style='position:absolute;left:40px;top:52px'>{barcode('end'+stamp, 240, 18, TAN)}</div>
-  <div class='lbl' style='position:absolute;left:300px;top:56px;font-size:10px;color:{CREAM}'>end of dossier · status: building software</div>
+  <div class='lbl' style='position:absolute;left:300px;top:56px;font-size:10px;color:{CREAM}'>end of dossier · status: AI · OSINT · CyberSecurity</div>
   <div class='lbl' style='position:absolute;right:40px;top:56px;font-size:10px'>● online</div>
 </div>""", W, H, mode), W, H
 
 def heatmap_svg(mode):
     cell, gap = 12, 3; cols = max(d['col'] for d in days) + 1
     left, top = 40, 66; W = left + cols * (cell + gap) + 30; H = top + 7 * (cell + gap) + 44
-    lv = ['rgba(224,224,224,0.07)', '#10234a', '#244c91', '#568cff', '#91b6ff']
-    parts = []
-    if mode == 'light':
-        parts.append(f'<rect x="0" y="0" width="{W}" height="{H}" rx="18" fill="{NAVY}"/><rect x="9.5" y="9.5" width="{W-19}" height="{H-19}" rx="11" fill="none" stroke="{CREAM}" stroke-opacity=".28"/>')
-    else:
-        parts.append(f'<rect width="{W}" height="{H}" fill="#000"/>')
+    lv = ['rgba(236,239,242,0.07)', '#242930', '#404a57', '#6f839d', '#abc6e5']
+    parts = [f'<rect x="0" y="0" width="{W}" height="{H}" fill="{BG}"/><rect x=".5" y=".5" width="{W-1}" height="{H-1}" fill="none" stroke="{CREAM}" stroke-opacity=".16"/>']
     F = "font-family=\"'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace\""
     parts.append(f'<text x="{left}" y="34" {F} font-size="13" fill="{CREAM}"><tspan fill="{TAN}">nullure@github</tspan><tspan fill-opacity=".5"> ~</tspan> $ contrib --calendar</text>')
     parts.append(f'<text x="{W-30}" y="34" text-anchor="end" {F} font-size="10" letter-spacing="2.4" fill="{TAN}">{total} CONTRIBUTIONS · LAST YEAR</text>')
@@ -240,7 +241,6 @@ def install_fonts():
         'IBM Plex Mono:weight=600': 'IBMPlexMono-SemiBold',
         'Source Serif Pro:weight=700': 'SourceSerifPro-Bold',
         'Source Serif Pro:weight=600:italic': 'SourceSerifPro-SemiboldIt',
-        'Noto Serif CJK JP:weight=600': 'NotoSerifCJKjp-SemiBold',
     }
     for spec, name in expect.items():
         out = subprocess.run(['fc-match', '-f', '%{file}', spec], check=True, capture_output=True, text=True).stdout
@@ -254,15 +254,12 @@ def shoot(name, built):
                     '--default-background-color=00000000', f'--window-size={w},{h}', f'--screenshot={OUT/(name+".png")}', p.as_uri()],
                    check=True, capture_output=True)
     from PIL import Image
-    f = OUT/(name+'.png'); im = Image.open(f).convert('RGBA')
-    if name.endswith('-light'):  # opaque navy cards: palette PNG is lossless-looking and ~6x smaller
-        im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f, optimize=True)
-    else:  # transparent art: keep truecolor alpha
-        im.save(f, optimize=True, compress_level=9)
+    f = OUT/(name+'.png'); im = Image.open(f).convert('RGB')
+    im.save(f, optimize=True, compress_level=9)
     print('rendered', name)
 
 if not SVG_ONLY:
-    pass # system fonts
+    install_fonts()
     print('chrome', chrome_bin())
 for mode in ['dark']:
     (OUT / f'contrib-{mode}.svg').write_text(heatmap_svg(mode))

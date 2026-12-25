@@ -1,28 +1,45 @@
-name: Render profile
+# Refreshes the contribution heatmap and every PNG panel that carries live
+# totals (hero, fastfetch, public repo cards, footer) once a day.
+name: refresh-contrib
 on:
-  push:
-    paths: ['_src/**', '.github/workflows/dossier.yml']
+  schedule: [{ cron: "17 3 * * *" }]
   workflow_dispatch:
-  schedule:
-    - cron: '17 3 * * *'
-permissions:
-  contents: write
+  push:
+    branches: [napoleon-dossier]
+    paths:
+      - _src/build.py
+      - _src/fonts/**
+      - .github/workflows/dossier.yml
+permissions: { contents: write }
 jobs:
-  render:
+  refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pillow
-      - name: Fetch public domain Napoleon portrait
+      - name: Install Chrome and render libraries
         run: |
-          mkdir -p assets
-          if [ -s assets/bust.png ]; then exit 0; fi
-          curl -fL --retry 3 -A 'nullure-profile/1.0' 'https://commons.wikimedia.org/wiki/Special:FilePath/Jacques-Louis%20David%20-%20The%20Emperor%20Napoleon%20in%20His%20Study%20at%20the%20Tuileries%20-%20Google%20Art%20Project.jpg' -o /tmp/napoleon.jpg
-          python -c "from PIL import Image; Image.open('/tmp/napoleon.jpg').convert('RGB').save('assets/bust.png')"
-      - run: python _src/build.py
-      - run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets
-          git diff --cached --quiet || git commit -m 'Refresh profile assets'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ca-certificates curl python3-venv fontconfig
+          curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y /tmp/chrome.deb
+          python3 -m venv /tmp/render-venv
+          /tmp/render-venv/bin/pip install --disable-pip-version-check pillow==13.0.0 numpy==2.5.4
+      - name: Render panels
+        run: /tmp/render-venv/bin/python _src/build.py
+      - name: Commit refreshed assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            assets/contrib-dark.svg \
+            assets/contrib.json \
+            assets/stats.json \
+            assets/avatar.png \
+            assets/hero-dark.png \
+            assets/fastfetch-dark.png \
+            assets/footer-dark.png \
+            assets/public-longmemory-dark.png \
+            assets/public-akashic-dark.png \
+            assets/public-secuprompt-dark.png
+          git diff --cached --quiet || git commit -m "chore: refresh profile panels"
           git push
