@@ -1,5 +1,5 @@
 {
- "total": 1558,
+ "total": 1559,
  "active": 371,
  "best": {
   "date": "2026-12-16",
@@ -16,7 +16,7 @@
  "stamp": "20261226",
  "stars": {
   "CaviraOSS/LongMemory": 4655,
-  "CaviraOSS/Akashic": 189,
-  "CaviraOSS/SecuPrompt": 13
+  "CaviraOSS/PageLM": 2092,
+  "CaviraOSS/Akashic": 189
  }
 }
