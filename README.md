@@ -3,8 +3,8 @@
   Directly adapted from github.com/rjdotdev/rjdotdev: HTML/CSS panel renderer, layout system,
   vendored OFL fonts, fastfetch panel, public-repo cards, contribution heatmap and footer.
   All wording, links, live data and artwork are nullure's.
-  Transparent assets (silver figure, blue accent), with separate light and dark ink palettes. The oversized kinetic
-  typography has been removed: the hero carries a static typographic register for
+  Transparent assets (steel-blue figure, muted blue accent), with separate light and dark ink palettes. The oversized kinetic
+  typography has been removed: the hero carries a static text label for
   Artificial Intelligence / OSINT / CyberSecurity.
   Art + panels: assets/*.png (rendered by _src/build.py from live GitHub data).
   Live panels and heatmap: refreshed daily by .github/workflows/dossier.yml
