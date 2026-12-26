@@ -1,10 +1,9 @@
 <!--
   github.com/nullure · profile dossier
-  Directly adapted from github.com/rjdotdev/rjdotdev: HTML/CSS panel renderer, layout system,
-  vendored OFL fonts, fastfetch panel, public-repo cards, contribution heatmap and footer.
+  HTML/CSS panels, vendored OFL fonts, fastfetch, project cards and contribution heatmap.
   All wording, links, live data and artwork are nullure's.
-  Transparent assets (ice-blue accent and cool ivory figure), with separate light and dark ink palettes.
-  The hero uses the ghosted Fraunces kinetic wordmark adapted from rjdotdev's animation:
+  Transparent assets (amethyst accent and warm ivory figure), with separate light and dark ink palettes.
+  The hero uses a ghosted Fraunces kinetic wordmark:
   Artificial Intelligence / OSINT / Cybersecurity. The APNG loops with Bayer-dither transitions.
   Art + panels: assets/*.png (rendered by _src/build.py from live GitHub data).
   Live panels and heatmap: refreshed daily by .github/workflows/dossier.yml
@@ -52,5 +51,5 @@
 </p>
 
 <p align="center">
-  <sub><a href="https://github.com/nullure">github.com/nullure</a> &nbsp;·&nbsp; <a href="https://cavira.app/people/nullure">cavira.app</a> &nbsp;·&nbsp; dossier adapted from <a href="https://github.com/rjdotdev/rjdotdev">rjdotdev</a></sub>
+  <sub><a href="https://github.com/nullure">github.com/nullure</a> &nbsp;·&nbsp; <a href="https://cavira.app/people/nullure">cavira.app</a></sub>
 </p>

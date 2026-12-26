@@ -1,4 +1,4 @@
-"""Animated dossier epithets, adapted from rjdotdev/rjdotdev/_src/kinetic.py.
+"""Animated dossier epithets.
 
 The original 1.3s hold, 240ms quadratic dither/warp transitions and Fraunces
 display face are retained. The two-word epithet wraps to preserve its letter
