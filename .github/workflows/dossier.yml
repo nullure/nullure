@@ -9,6 +9,8 @@ on:
     paths:
       - _src/build.py
       - _src/fonts/**
+      - _src/artwork.py
+      - README.md
       - .github/workflows/dossier.yml
 permissions: { contents: write }
 jobs:
@@ -26,20 +28,24 @@ jobs:
           /tmp/render-venv/bin/pip install --disable-pip-version-check pillow==13.0.0 numpy==2.5.4
       - name: Render panels
         run: /tmp/render-venv/bin/python _src/build.py
+      - name: Verify transparency and output files
+        run: |
+          /tmp/render-venv/bin/python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import xml.etree.ElementTree as ET
+          for mode in ('dark', 'light'):
+              for name in ('hero','fastfetch','footer','public-longmemory','public-akashic','public-secuprompt'):
+                  path = Path(f'assets/{name}-{mode}.png')
+                  with Image.open(path) as im:
+                      assert im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] == 0, f'{path} is not transparent'
+              for name in ('contrib','metrics'):
+                  ET.parse(f'assets/{name}-{mode}.svg')
+          PY
       - name: Commit refreshed assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            assets/contrib-dark.svg \
-            assets/contrib.json \
-            assets/stats.json \
-            assets/avatar.png \
-            assets/hero-dark.png \
-            assets/fastfetch-dark.png \
-            assets/footer-dark.png \
-            assets/public-longmemory-dark.png \
-            assets/public-akashic-dark.png \
-            assets/public-secuprompt-dark.png
+          git add assets github-metrics.svg
           git diff --cached --quiet || git commit -m "chore: refresh profile panels"
           git push
