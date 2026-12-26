@@ -39,7 +39,7 @@ else:
     for d in days:
         run = run + 1 if d['count'] else 0; streak = max(streak, run)
     repos = {}
-    for full in ['CaviraOSS/LongMemory', 'CaviraOSS/Akashic', 'CaviraOSS/SecuPrompt']:
+    for full in ['CaviraOSS/LongMemory', 'CaviraOSS/PageLM', 'CaviraOSS/Akashic']:
         repos[full] = json.loads(get(f'https://api.github.com/repos/{full}'))
     created = datetime.date.fromisoformat(user['created_at'][:10]); today = datetime.date.today()
     months = (today.year - created.year) * 12 + today.month - created.month - (today.day < created.day)
