@@ -5,7 +5,7 @@ on:
   schedule: [{ cron: "17 3 * * *" }]
   workflow_dispatch:
   push:
-    branches: [napoleon-dossier]
+    branches: [main, napoleon-dossier]
     paths:
       - _src/build.py
       - _src/kinetic.py
@@ -36,7 +36,7 @@ jobs:
           from PIL import Image
           import xml.etree.ElementTree as ET
           for mode in ('dark', 'light'):
-              for name in ('hero','fastfetch','footer','public-longmemory','public-akashic','public-secuprompt','records','languages','achievements'):
+              for name in ('hero','fastfetch','footer','public-longmemory','public-akashic','public-pagelm','records','languages','achievements'):
                   path = Path(f'assets/{name}-{mode}.png')
                   with Image.open(path) as im:
                       assert im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] == 0, f'{path} is not transparent'

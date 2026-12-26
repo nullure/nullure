@@ -26,8 +26,8 @@
 
 <p align="center">
   <a href="https://github.com/CaviraOSS/LongMemory"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/public-longmemory-light.png"><img src="./assets/public-longmemory-dark.png" width="32%" alt="LongMemory/ — local persistent memory for LLM applications."></picture></a>
+  <a href="https://github.com/CaviraOSS/PageLM"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/public-pagelm-light.png"><img src="./assets/public-pagelm-dark.png" width="32%" alt="PageLM/ — transform study materials into quizzes, notes and more."></picture></a>
   <a href="https://github.com/CaviraOSS/Akashic"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/public-akashic-light.png"><img src="./assets/public-akashic-dark.png" width="32%" alt="Akashic/ — open-source Palantir alternative for complex data."></picture></a>
-  <a href="https://github.com/CaviraOSS/SecuPrompt"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/public-secuprompt-light.png"><img src="./assets/public-secuprompt-dark.png" width="32%" alt="SecuPrompt/ — protect your AI from prompt injection."></picture></a>
 </p>
 
 <p align="center">

@@ -182,8 +182,8 @@ def fastfetch(mode):
 
 PROJ = [
     ('01', 'LongMemory', 'CaviraOSS/LongMemory', 'Local persistent memory<br>for LLM applications.', None),
-    ('02', 'Akashic', 'CaviraOSS/Akashic', 'Open-source Palantir alternative<br>for complex data.', None),
-    ('03', 'SecuPrompt', 'CaviraOSS/SecuPrompt', 'Protect your AI from<br>prompt injection.', None),
+    ('02', 'PageLM', 'CaviraOSS/PageLM', 'Transform study materials into<br>quizzes, notes and more.', None),
+    ('03', 'Akashic', 'CaviraOSS/Akashic', 'Open-source Palantir alternative<br>for complex data.', None),
 ]
 def card(i, mode):
     idx, name, full, desc, extra = PROJ[i]; W, H = 292, 168
