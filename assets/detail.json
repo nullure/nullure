@@ -1,0 +1,143 @@
+{
+  "activity": [
+    [
+      "Commits",
+      "23093"
+    ],
+    [
+      "PRs reviewed",
+      "73"
+    ],
+    [
+      "PRs opened",
+      "7"
+    ],
+    [
+      "Issues opened",
+      "2"
+    ],
+    [
+      "Issue comments",
+      "394"
+    ],
+    [
+      "Repos contributed",
+      "28"
+    ]
+  ],
+  "community": [
+    [
+      "Organizations",
+      "8"
+    ],
+    [
+      "Starred repos",
+      "38"
+    ],
+    [
+      "Watching",
+      "45"
+    ],
+    [
+      "Sponsoring",
+      "0"
+    ]
+  ],
+  "inventory": [
+    [
+      "Tracked repos",
+      "173"
+    ],
+    [
+      "Releases",
+      "0"
+    ],
+    [
+      "Packages",
+      "3"
+    ],
+    [
+      "Storage",
+      "2.35 GB"
+    ],
+    [
+      "Sponsors",
+      "0"
+    ],
+    [
+      "Stargazers",
+      "0"
+    ],
+    [
+      "Forkers",
+      "0"
+    ],
+    [
+      "Watchers",
+      "0"
+    ]
+  ],
+  "achievements": [
+    [
+      "Master worker",
+      "Joined 8 organizations"
+    ],
+    [
+      "Super member",
+      "Registered 5 years ago"
+    ],
+    [
+      "Great forker",
+      "Forked 9 public repositories"
+    ],
+    [
+      "Great developer ranked 3.27m out of 267m users",
+      "Published 26 public repositories"
+    ],
+    [
+      "Automator",
+      "Use GitHub Actions to automate profile updates"
+    ]
+  ],
+  "featured": [
+    {
+      "name": "CaviraOSS/LongMemory",
+      "language": "TypeScript",
+      "license": "Apache-2.0",
+      "stars": "4.7k",
+      "forks": "522",
+      "watchers": "34",
+      "issues": "9"
+    },
+    {
+      "name": "CaviraOSS/PageLM",
+      "language": "TypeScript",
+      "license": "Other",
+      "stars": "2.1k",
+      "forks": "310",
+      "watchers": "19",
+      "issues": "4"
+    }
+  ],
+  "language_total": "14",
+  "source_date": "26 Dec 2026, 05:30:18",
+  "languages": [
+    [
+      "TypeScript",
+      7
+    ],
+    [
+      "Java",
+      1
+    ],
+    [
+      "Python",
+      1
+    ],
+    [
+      "HTML",
+      1
+    ]
+  ],
+  "language_repo_count": 10
+}
