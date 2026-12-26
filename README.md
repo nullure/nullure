@@ -8,6 +8,7 @@
   Artificial Intelligence / OSINT / CyberSecurity.
   Art + panels: assets/*.png (rendered by _src/build.py from live GitHub data).
   Live panels and heatmap: refreshed daily by .github/workflows/dossier.yml
+  Extended dossier: metrics are extracted as data from the legacy generator and rendered using the same HTML/CSS panel renderer; no legacy artwork is displayed.
   Hero bust: Antoine-Denis Chaudet, Bust of Napoleon Bonaparte (Museum voor Schone Kunsten
   Gent; photo Dominique Provost / Art in Flanders, public domain), halftoned locally by _src/artwork.py.
   Fastfetch emblem: Antonio Canova, Bust of Napoleon I (public domain), likewise halftoned.
@@ -35,7 +36,15 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: light)" srcset="./assets/metrics-light.svg"><img src="./assets/metrics-dark.svg" width="76%" alt="Detailed GitHub metrics: achievements, languages, contributions, community, code reviews, repository statistics and recent activity"></picture>
+  <picture><source media="(prefers-color-scheme: light)" srcset="./assets/records-light.png"><img src="./assets/records-dark.png" width="100%" alt="Detailed activity, community and repository statistics"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: light)" srcset="./assets/languages-light.png"><img src="./assets/languages-dark.png" width="100%" alt="Language distribution and featured repositories"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: light)" srcset="./assets/achievements-light.png"><img src="./assets/achievements-dark.png" width="100%" alt="GitHub achievements"></picture>
 </p>
 
 <p align="center">

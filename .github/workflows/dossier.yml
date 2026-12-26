@@ -35,17 +35,17 @@ jobs:
           from PIL import Image
           import xml.etree.ElementTree as ET
           for mode in ('dark', 'light'):
-              for name in ('hero','fastfetch','footer','public-longmemory','public-akashic','public-secuprompt'):
+              for name in ('hero','fastfetch','footer','public-longmemory','public-akashic','public-secuprompt','records','languages','achievements'):
                   path = Path(f'assets/{name}-{mode}.png')
                   with Image.open(path) as im:
                       assert im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] == 0, f'{path} is not transparent'
-              for name in ('contrib','metrics'):
+              for name in ('contrib',):
                   ET.parse(f'assets/{name}-{mode}.svg')
           PY
       - name: Commit refreshed assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets github-metrics.svg
+          git add assets
           git diff --cached --quiet || git commit -m "chore: refresh profile panels"
           git push

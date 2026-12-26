@@ -287,6 +287,165 @@ def shoot(name, built):
     im.save(f, optimize=True, compress_level=9)
     print('rendered', name)
 
+# ---------- extended dossier (data only, never embeds the old SVG) ----------
+from html import escape
+from collections import Counter
+import xml.etree.ElementTree as ET
+
+def clean_text(node):
+    return ' '.join(''.join(node.itertext()).split())
+
+def read_legacy_metrics(source):
+    root = ET.fromstring(source)
+    wrapper = next(e for e in root.iter() if e.get('class') == 'items-wrapper')
+    fields = [clean_text(e) for e in wrapper.iter() if e.get('class') == 'field']
+    def match(pattern):
+        for field in fields:
+            m = re.fullmatch(pattern, field, re.I)
+            if m:
+                return m.group(1)
+        return None
+    def rows(spec):
+        return [[label, val] for label, pattern in spec if (val := match(pattern)) is not None]
+    activity = rows([
+        ('Commits', r'([\d,]+) Commits'),
+        ('PRs reviewed', r'([\d,]+) Pull requests reviewed'),
+        ('PRs opened', r'([\d,]+) Pull requests opened'),
+        ('Issues opened', r'([\d,]+) Issues opened'),
+        ('Issue comments', r'([\d,]+) issue comments'),
+        ('Repos contributed', r'Contributed to ([\d,]+) repositories'),
+    ])
+    community = rows([
+        ('Organizations', r'Member of ([\d,]+) organizations'),
+        ('Starred repos', r'Starred ([\d,]+) repositories'),
+        ('Watching', r'Watching ([\d,]+) repositories'),
+        ('Sponsoring', r'Sponsoring ([\d,]+) repositories'),
+    ])
+    inventory = rows([
+        ('Tracked repos', r'([\d,]+) Repositories'),
+        ('Releases', r'([\d,]+) Releases'),
+        ('Packages', r'([\d,]+) Packages'),
+        ('Storage', r'([\d.,]+\s*[A-Z]+) used'),
+        ('Sponsors', r'([\d,]+) Sponsors'),
+        ('Stargazers', r'([\d,]+) Stargazers'),
+        ('Forkers', r'([\d,]+) Forkers'),
+        ('Watchers', r'([\d,]+) Watchers'),
+    ])
+    achievements = []
+    for e in wrapper.iter():
+        if (e.get('class') or '').startswith('achievement '):
+            title = next((clean_text(c) for c in e.iter() if c.get('class') == 'title'), '')
+            desc = next((clean_text(c) for c in e.iter() if c.get('class') == 'text'), '')
+            if title and desc: achievements.append([title, desc])
+    featured = []
+    for e in wrapper.iter():
+        if e.get('class') != 'repository': continue
+        name = next((c for c in e.iter() if c.get('class') == 'name'), None)
+        infos = next((c for c in e.iter() if c.get('class') == 'field infos'), None)
+        if name is None or infos is None: continue
+        vals = [clean_text(c) for c in infos]
+        if len(vals) >= 6:
+            featured.append(dict(name=clean_text(name[0]), language=vals[0], license=vals[1], stars=vals[2], forks=vals[3], watchers=vals[4]))
+    footer_text = ' '.join(clean_text(e) for e in wrapper if e.tag.rsplit('}',1)[-1] == 'footer')
+    updated = re.search(r'Last updated (.*?) with ', footer_text)
+    return dict(activity=activity,community=community,inventory=inventory,
+                achievements=achievements,featured=featured,
+                language_total=match(r'([\d,]+) Languages'),
+                source_date=updated.group(1) if updated else '')
+
+def load_detail():
+    cache = OUT/'detail.json'
+    data = json.loads(cache.read_text()) if cache.exists() else {}
+    if not CACHED:
+        try:
+            new = read_legacy_metrics(get('https://raw.githubusercontent.com/nullure/nullure/main/github-metrics.svg'))
+            if not new['activity']: raise ValueError('No activity fields found')
+            data.update(new)
+        except Exception as exc:
+            print('Using cached detailed metrics:', exc)
+        try:
+            public = json.loads(get(f'https://api.github.com/users/{USER}/repos?per_page=100&sort=updated'))
+            if not isinstance(public,list): raise ValueError('Invalid repository response')
+            language_counts = Counter(r['language'] for r in public if r.get('language') and not r.get('fork'))
+            data['languages'] = language_counts.most_common(8)
+            data['language_repo_count'] = sum(language_counts.values())
+            for repo in data.get('featured', []):
+                try:
+                    live = json.loads(get('https://api.github.com/repos/'+repo['name']))
+                    repo.update(stars=kfmt(live['stargazers_count']), forks=kfmt(live['forks_count']), issues=str(live['open_issues_count']), watchers=str(live['subscribers_count']))
+                except Exception as exc:
+                    print('Using cached featured repository:', exc)
+        except Exception as exc:
+            print('Using cached language counts:', exc)
+    if not data:
+        data = read_legacy_metrics((ROOT/'github-metrics.svg').read_text())
+    cache.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    return data
+
+def detail_rows(data):
+    return ''.join(f"<div class='row'><span class='k' style='font-size:10px'>{escape(str(k))}</span><span class='lead'></span><span class='v'>{escape(str(v))}</span></div>" for k,v in data)
+
+def detail_heading(command, label):
+    return f"""<div class='mono' style='position:absolute;left:40px;top:24px;font-size:13px;color:{CREAM}'><span style='color:{TAN}'>nullure@github</span> <span style='opacity:.5'>~</span> $ {command}</div>
+    <div class='lbl' style='position:absolute;right:40px;top:25px'>{label}</div>
+    <div style='position:absolute;left:40px;top:48px'>{wavy(820,8,'rgba(121,159,195,.7)',14)}</div>"""
+
+def detail_column(x,width,title,content):
+    return f"""<div style='position:absolute;left:{x}px;top:76px;width:{width}px'>
+      <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'><div class='serif' style='font-weight:600;font-size:25px;color:{CREAM}'>{title}<span style='color:{TAN}'>/</span></div>{barcode(title,54,10,TAN)}</div>
+      <div style='border-top:1px solid rgba(210,225,239,.30);padding-top:6px'>{content}</div>
+    </div>"""
+
+def records(mode):
+    W,H=900,322
+    activity=detail_rows(DETAIL.get('activity',[]))
+    community=detail_rows([('Followers',user['followers']),('Following',user['following'])]+DETAIL.get('community',[]))
+    inventory=detail_rows(DETAIL.get('inventory',[]))
+    note=escape(DETAIL.get('source_date',''))
+    return page(f"""<div class='frame' style='width:{W}px;height:{H}px'>
+    {detail_heading('git log --stats','activity · community · inventory')}
+    {detail_column(40,253,'Activity',activity)}
+    {detail_column(323,253,'Community',community)}
+    {detail_column(606,254,'Repositories',inventory)}
+    <div class='lbl' style='position:absolute;left:40px;bottom:12px;font-size:9px;color:{CREAM}'>metrics include private contributions{(' · snapshot '+note) if note else ''}</div>
+    </div>""",W,H,mode),W,H
+
+def languages_panel(mode):
+    W,H=900,300
+    langs=DETAIL.get('languages',[])
+    total_lang=max(1,DETAIL.get('language_repo_count',0))
+    graph=''.join(f"""<div style='display:flex;gap:10px;align-items:center;height:22px;font-size:11px'>
+       <span style='width:105px'>{escape(str(lang))}</span><div style='height:6px;width:208px;background:rgba(121,159,195,.12)'><div style='height:6px;width:{100*n/total_lang:.2f}%;background:{TAN}'></div></div><span>{n}</span></div>""" for lang,n in langs[:7])
+    if not graph: graph=f"<div class='row'>Language breakdown unavailable</div>"
+    featured=''
+    for repo in DETAIL.get('featured',[])[:2]:
+        featured+=f"""<div style='margin-bottom:12px'>
+          <div class='serif' style='font-weight:600;font-size:21px'>{escape(repo['name'].split('/')[-1])}<span style='color:{TAN}'>/</span></div>
+          <div class='mono' style='font-size:11px;line-height:19px'>{escape(repo['language'])} · {escape(repo['license'])}<br>★ {escape(repo['stars'])} &nbsp; forks {escape(repo['forks'])} &nbsp; watchers {escape(repo.get('watchers','—'))}</div>
+          <div class='lbl' style='font-size:9px'>{escape(repo['name'].split('/')[0])} ↗</div></div>"""
+    return page(f"""<div class='frame' style='width:{W}px;height:{H}px'>
+    {detail_heading('ls --languages --featured','repository index')}
+    {detail_column(40,380,'Languages',f"<div class='lbl' style='font-size:9px;margin-bottom:4px'>public non-fork repos by primary language</div>"+graph)}
+    {detail_column(470,390,'Featured',featured)}
+    <div class='lbl' style='position:absolute;left:40px;bottom:12px;font-size:9px'>Tracked languages: {escape(str(DETAIL.get('language_total') or 'unavailable'))}</div>
+    </div>""",W,H,mode),W,H
+
+def achievements_panel(mode):
+    W,H=900,226
+    achievements=DETAIL.get('achievements',[])
+    blocks=''
+    for i,(title,desc) in enumerate(achievements[:6]):
+        x=40+(i%3)*285; y=76+(i//3)*73
+        blocks+=f"""<div style='position:absolute;left:{x}px;top:{y}px;width:250px;border-top:1px solid rgba(210,225,239,.30);padding-top:8px'>
+        <div class='serif' style='font-weight:600;font-size:19px;line-height:22px'>{escape(title.split(' ranked ')[0])}<span style='color:{TAN}'>/</span></div>
+        <div class='mono' style='font-size:11px;line-height:15px'>{escape(desc)}</div></div>"""
+    return page(f"""<div class='frame' style='width:{W}px;height:{H}px'>
+    {detail_heading('ls --achievements','record · distinctions')}
+    {blocks}
+    </div>""",W,H,mode),W,H
+
+DETAIL = load_detail()
+
 if not SVG_ONLY:
     install_fonts()
     print('chrome', chrome_bin())
@@ -298,22 +457,8 @@ for mode in ['dark', 'light']:
     shoot(f'hero-{mode}', hero(mode))
     shoot(f'fastfetch-{mode}', fastfetch(mode))
     shoot(f'footer-{mode}', footer(mode))
+    shoot(f'records-{mode}', records(mode))
+    shoot(f'languages-{mode}', languages_panel(mode))
+    shoot(f'achievements-{mode}', achievements_panel(mode))
     for i in range(3): shoot(f'public-{PROJ[i][1].lower()}-{mode}', card(i, mode))
-# Preserve the classic metrics panels (languages, achievements, reviews, activity, WakaTime
-# and community) from the existing main branch's metrics generator.
-metrics_path = ROOT/'github-metrics.svg'
-if not CACHED:
-    try:
-        metrics_src = get('https://raw.githubusercontent.com/nullure/nullure/main/github-metrics.svg')
-        if '<svg' not in metrics_src or '<foreignObject' not in metrics_src:
-            raise ValueError('Invalid metrics image')
-        metrics_path.write_text(metrics_src)
-    except Exception as exc:
-        print('Using last saved metrics:', exc)
-metrics_src = metrics_path.read_text()
-for mode in ['dark', 'light']:
-    fg, muted, accent = ('#d2e1ef','#9baebf','#799fc3') if mode == 'dark' else ('#30465e','#526b80','#426e97')
-    css = f'<style>svg,.items-wrapper{{color:{fg};background:transparent}} h1,h2,h3,.repository .name span:first-child,.activity .issue{{color:{accent}}} .field,.repository .description,.repository .infos,.achievement .text,.gauge .title,footer,.repository .name span:last-child{{color:{muted}}} .field svg{{fill:{muted}}} :root{{--color-calendar-graph-day-bg:{"#1d2b40" if mode=="dark" else "#e2e8f2"};--color-calendar-graph-day-L1-bg:#315f9c;--color-calendar-graph-day-L2-bg:#477ccb;--color-calendar-graph-day-L3-bg:#799fc3;--color-calendar-graph-day-L4-bg:#9bc2ff}}</style>'
-    pos = metrics_src.index('<foreignObject')
-    (OUT/f'metrics-{mode}.svg').write_text(metrics_src[:pos]+css+metrics_src[pos:])
 print('done')
