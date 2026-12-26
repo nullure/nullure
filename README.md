@@ -2,7 +2,7 @@
   github.com/nullure · profile dossier
   HTML/CSS panels, vendored OFL fonts, fastfetch, project cards and contribution heatmap.
   All wording, links, live data and artwork are nullure's.
-  Transparent assets (amethyst accent and warm ivory figure), with separate light and dark ink palettes.
+  Transparent assets (woodland sage accent and soft ivory figure), with separate light and dark ink palettes.
   The hero uses a ghosted Fraunces kinetic wordmark:
   Artificial Intelligence / OSINT / Cybersecurity. The APNG loops with Bayer-dither transitions.
   Art + panels: assets/*.png (rendered by _src/build.py from live GitHub data).

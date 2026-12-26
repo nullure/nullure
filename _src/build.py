@@ -70,7 +70,7 @@ def plate(path, mode, fade=False):
     pixels = np.array(Image.open(path).convert('RGBA'), dtype=float)
     luma = pixels[:,:,:3].mean(axis=2) / 255
     tone = np.clip((luma - .18) / .73, 0, 1) ** 1.20
-    low, high = ((28,17,31),(244,229,235)) if mode == 'dark' else ((67,38,72),(125,81,132))
+    low, high = ((19,29,21),(232,241,224)) if mode == 'dark' else ((42,65,44),(83,126,83))
     pixels[:,:,:3] = np.array(low) + tone[:,:,None] * (np.array(high)-np.array(low))
     if mode == 'light':
         pixels[:,:,3] *= tone
@@ -82,8 +82,8 @@ def plate(path, mode, fade=False):
     return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 # ---------- palette ----------
-NAVY, NAVY2, CREAM, TAN, BROWN, RUST, SLATE = '#251c2c', '#342a3d', '#f2e9ed', '#caa7dc', '#846796', '#a575b0', '#9e909e'
-STRIP = ['#4a3b50', '#caa7dc', '#bb95cb', '#f2e9ed', '#bbaab8', '#a47ab6', '#a575b0', '#dbc1e7', '#806d87', '#ceaadd', '#9270a1', '#d8c8d5']
+NAVY, NAVY2, CREAM, TAN, BROWN, RUST, SLATE = '#1b2b22', '#2a3d30', '#e8eee3', '#a8c5a1', '#728d6d', '#80a579', '#939e90'
+STRIP = ['#405244', '#a8c5a1', '#95b68e', '#e8eee3', '#aab9a7', '#82a77d', '#80a579', '#c7dcc0', '#738774', '#b1cfa9', '#7e9d78', '#cedbc8']
 
 def barcode(seed, w, h, color):
     hx = hashlib.sha256(seed.encode()).digest() * 12; x = 0; i = 0; bars = []
@@ -116,14 +116,14 @@ body{{font-family:'IBM Plex Mono',monospace;color:{CREAM}}}
 .lbl{{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:{TAN}}}
 .row{{display:flex;align-items:baseline;gap:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;line-height:21px}}
 .row .k{{color:{CREAM};font-weight:600;white-space:nowrap}}
-.row .lead{{flex:1;border-bottom:1px solid rgba(242,233,237,.30);transform:translateY(-4px)}}
+.row .lead{{flex:1;border-bottom:1px solid rgba(232,238,227,.30);transform:translateY(-4px)}}
 .row .v{{color:{CREAM};text-transform:none;letter-spacing:.04em;white-space:nowrap}}
 """
 
 def page(body, w, h, mode):
     css = BASE_CSS
     if mode == 'light':
-        for old, new in [('#f2e9ed','#49324e'), ('#caa7dc','#754d80'), ('242,233,237','73,50,78'), ('202,167,220','117,77,128')]:
+        for old, new in [('#e8eee3','#344a37'), ('#a8c5a1','#4d7651'), ('232,238,227','52,74,55'), ('168,197,161','77,118,81')]:
             css, body = css.replace(old,new), body.replace(old,new)
     return f"<!doctype html><html><head><meta charset=utf-8><style>{css}</style></head><body class='{mode}' style='width:{w}px;height:{h}px'>{body}</body></html>"
 
@@ -133,11 +133,11 @@ def hero(mode):
     rows_html = ''.join(f"<div class='row'><span class='k'>{k}</span><span class='lead'></span><span class='v'>{v}</span></div>" for k, v in rows)
     return page(f"""
 <div class='frame' style='width:{W}px;height:{H}px'>
-  <div class='serif' style='position:absolute;left:150px;top:96px;font-family:"Noto Serif CJK JP","Noto Sans CJK JP",serif;font-weight:600;font-size:400px;line-height:1;color:rgba(202,167,220,.13)'>動</div>
+  <div class='serif' style='position:absolute;left:150px;top:96px;font-family:"Noto Serif CJK JP","Noto Sans CJK JP",serif;font-weight:600;font-size:400px;line-height:1;color:rgba(168,197,161,.13)'>動</div>
   <img src='{BUST}' style='position:absolute;right:6px;top:8px;height:{H-8}px'>
-  <div style='position:absolute;right:20px;top:228px;width:420px;height:7px;background:linear-gradient(90deg,rgba(242,233,237,0),rgba(242,233,237,.55) 40%,rgba(242,233,237,.15) 80%,rgba(242,233,237,0));mix-blend-mode:screen'></div>
-  <div style='position:absolute;right:20px;top:238px;width:300px;height:2px;background:linear-gradient(90deg,rgba(242,233,237,0),rgba(242,233,237,.4),rgba(242,233,237,0))'></div>
-  <div class='lbl' style='position:absolute;left:24px;top:40px;bottom:40px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;white-space:nowrap;letter-spacing:.2em;font-size:9px;color:rgba(242,233,237,.55)'>Morven &nbsp;·&nbsp; build {stamp[:4]}.{stamp[4:6]} &nbsp;·&nbsp; AI · OSINT · CyberSecurity</div>
+  <div style='position:absolute;right:20px;top:228px;width:420px;height:7px;background:linear-gradient(90deg,rgba(232,238,227,0),rgba(232,238,227,.55) 40%,rgba(232,238,227,.15) 80%,rgba(232,238,227,0));mix-blend-mode:screen'></div>
+  <div style='position:absolute;right:20px;top:238px;width:300px;height:2px;background:linear-gradient(90deg,rgba(232,238,227,0),rgba(232,238,227,.4),rgba(232,238,227,0))'></div>
+  <div class='lbl' style='position:absolute;left:24px;top:40px;bottom:40px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;white-space:nowrap;letter-spacing:.2em;font-size:9px;color:rgba(232,238,227,.55)'>Morven &nbsp;·&nbsp; build {stamp[:4]}.{stamp[4:6]} &nbsp;·&nbsp; AI · OSINT · CyberSecurity</div>
   <div class='lbl' style='position:absolute;left:62px;top:18px'>· profile dossier</div>
 
   <div class='serif' style='position:absolute;left:60px;top:150px;font-weight:700;font-size:58px;line-height:1;color:{TAN};letter-spacing:-1px'>nullure</div>
@@ -173,11 +173,11 @@ def fastfetch(mode):
       <div><div class='serif' style='font-weight:700;font-size:24px;line-height:1;color:{CREAM}'>Morven<span style='color:{TAN}'>@</span>github</div>
       <div class='lbl' style='font-size:9px;margin-top:4px'>specimen · nullure · {stamp}</div></div>
     </div>
-    <div style='border-top:1px solid rgba(242,233,237,.3);margin:6px 0 8px;width:440px'></div>
+    <div style='border-top:1px solid rgba(232,238,227,.3);margin:6px 0 8px;width:440px'></div>
     {rows}
     <div style='margin-top:12px;font-size:0'>{blocks}</div>
   </div>
-  <div style='position:absolute;right:34px;top:30px'>{barcode('ff'+stamp, 120, 14, 'rgba(202,167,220,.8)')}</div>
+  <div style='position:absolute;right:34px;top:30px'>{barcode('ff'+stamp, 120, 14, 'rgba(168,197,161,.8)')}</div>
 </div>""", W, H, mode), W, H
 
 PROJ = [
@@ -188,15 +188,15 @@ PROJ = [
 def card(i, mode):
     idx, name, full, desc, extra = PROJ[i]; W, H = 292, 168
     meta = f"★ {kfmt(stats['stars'][full])}" + (f" &nbsp;·&nbsp; {extra}" if extra else '')
-    border = f"border-top:1px solid rgba(242,233,237,.45);"
+    border = f"border-top:1px solid rgba(232,238,227,.45);"
     return page(f"""
 <div class='frame' style='width:{W}px;height:{H}px'>
   <div style='position:absolute;left:20px;right:20px;top:18px;{border}padding-top:12px;display:flex;justify-content:space-between'>
     <span class='lbl' style='font-size:9px'>{idx} / ls ./public</span>
-    {barcode(name, 54, 10, 'rgba(202,167,220,.75)')}
+    {barcode(name, 54, 10, 'rgba(168,197,161,.75)')}
   </div>
   <div class='serif' style='position:absolute;left:20px;top:50px;font-weight:600;font-size:32px;color:{CREAM};letter-spacing:-.5px'>{name}<span style='color:{TAN}'>/</span></div>
-  <div class='mono' style='position:absolute;left:20px;top:94px;font-size:11px;line-height:16px;color:rgba(242,233,237,.82)'>{desc}</div>
+  <div class='mono' style='position:absolute;left:20px;top:94px;font-size:11px;line-height:16px;color:rgba(232,238,227,.82)'>{desc}</div>
   <div class='lbl' style='position:absolute;left:20px;bottom:16px;font-size:9px;letter-spacing:.18em;color:{CREAM}'>{meta}</div>
   <div class='lbl' style='position:absolute;right:20px;bottom:16px;font-size:9px;letter-spacing:.18em'>{full.split('/')[0]} ↗</div>
 </div>""", W, H, mode), W, H
@@ -205,7 +205,7 @@ def footer(mode):
     W, H = 900, 96
     return page(f"""
 <div class='frame' style='width:{W}px;height:{H}px'>
-  <div style='position:absolute;left:40px;right:40px;top:30px'>{wavy(820, 8, 'rgba(202,167,220,.7)', 14)}</div>
+  <div style='position:absolute;left:40px;right:40px;top:30px'>{wavy(820, 8, 'rgba(168,197,161,.7)', 14)}</div>
   <div style='position:absolute;left:40px;top:52px'>{barcode('end'+stamp, 240, 18, TAN)}</div>
   <div class='lbl' style='position:absolute;left:300px;top:56px;font-size:10px;color:{CREAM}'>end of dossier · status: building AI · OSINT · CyberSecurity</div>
   <div class='lbl' style='position:absolute;right:40px;top:56px;font-size:10px'>● online</div>
@@ -214,7 +214,7 @@ def footer(mode):
 def heatmap_svg(mode):
     cell, gap = 12, 3; cols = max(d['col'] for d in days) + 1
     left, top = 40, 66; W = left + cols * (cell + gap) + 30; H = top + 7 * (cell + gap) + 44
-    lv = ['rgba(202,167,220,0.10)', '#603f6d', '#846796', '#caa7dc', '#f2e9ed'] if mode == 'dark' else ['#f3eaf3','#e1cde5','#b893c5','#946aa3','#684475']
+    lv = ['rgba(168,197,161,0.10)', '#436948', '#728d6d', '#a8c5a1', '#e8eee3'] if mode == 'dark' else ['#edf3e9','#d4e4d0','#9bbd94','#719d6c','#4a704d']
     parts = []
     F = "font-family=\"'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace\""
     parts.append(f'<text x="{left}" y="34" {F} font-size="13" fill="{CREAM}"><tspan fill="{TAN}">nullure@github</tspan><tspan fill-opacity=".5"> ~</tspan> $ contrib --calendar</text>')
@@ -237,7 +237,7 @@ def heatmap_svg(mode):
         parts.append(f'<rect x="{lx + 34 + i*(cell+gap)}" y="{by-10}" width="{cell}" height="{cell}" fill="{c}"/>')
     parts.append(f'<text x="{lx + 34 + 5*(cell+gap) + 4}" y="{by}" {F} font-size="9" letter-spacing="1.5" fill="{CREAM}" fill-opacity=".6">MORE</text>')
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{total} contributions in the last year">' + ''.join(parts) + '</svg>'
-    return svg if mode == 'dark' else svg.replace(CREAM, '#49324e').replace(TAN, '#754d80')
+    return svg if mode == 'dark' else svg.replace(CREAM, '#344a37').replace(TAN, '#4d7651')
 
 def chrome_bin():
     import shutil
@@ -388,12 +388,12 @@ def detail_rows(data):
 def detail_heading(command, label):
     return f"""<div class='mono' style='position:absolute;left:40px;top:24px;font-size:13px;color:{CREAM}'><span style='color:{TAN}'>nullure@github</span> <span style='opacity:.5'>~</span> $ {command}</div>
     <div class='lbl' style='position:absolute;right:40px;top:25px'>{label}</div>
-    <div style='position:absolute;left:40px;top:48px'>{wavy(820,8,'rgba(202,167,220,.7)',14)}</div>"""
+    <div style='position:absolute;left:40px;top:48px'>{wavy(820,8,'rgba(168,197,161,.7)',14)}</div>"""
 
 def detail_column(x,width,title,content):
     return f"""<div style='position:absolute;left:{x}px;top:76px;width:{width}px'>
       <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'><div class='serif' style='font-weight:600;font-size:25px;color:{CREAM}'>{title}<span style='color:{TAN}'>/</span></div>{barcode(title,54,10,TAN)}</div>
-      <div style='border-top:1px solid rgba(242,233,237,.30);padding-top:6px'>{content}</div>
+      <div style='border-top:1px solid rgba(232,238,227,.30);padding-top:6px'>{content}</div>
     </div>"""
 
 def records(mode):
@@ -415,7 +415,7 @@ def languages_panel(mode):
     langs=DETAIL.get('languages',[])
     total_lang=max(1,DETAIL.get('language_repo_count',0))
     graph=''.join(f"""<div style='display:flex;gap:10px;align-items:center;height:22px;font-size:11px'>
-       <span style='width:105px'>{escape(str(lang))}</span><div style='height:6px;width:208px;background:rgba(202,167,220,.12)'><div style='height:6px;width:{100*n/total_lang:.2f}%;background:{TAN}'></div></div><span>{n}</span></div>""" for lang,n in langs[:7])
+       <span style='width:105px'>{escape(str(lang))}</span><div style='height:6px;width:208px;background:rgba(168,197,161,.12)'><div style='height:6px;width:{100*n/total_lang:.2f}%;background:{TAN}'></div></div><span>{n}</span></div>""" for lang,n in langs[:7])
     if not graph: graph=f"<div class='row'>Language breakdown unavailable</div>"
     featured=''
     for repo in DETAIL.get('featured',[])[:2]:
@@ -436,7 +436,7 @@ def achievements_panel(mode):
     blocks=''
     for i,(title,desc) in enumerate(achievements[:6]):
         x=40+(i%3)*285; y=76+(i//3)*73
-        blocks+=f"""<div style='position:absolute;left:{x}px;top:{y}px;width:250px;border-top:1px solid rgba(242,233,237,.30);padding-top:8px'>
+        blocks+=f"""<div style='position:absolute;left:{x}px;top:{y}px;width:250px;border-top:1px solid rgba(232,238,227,.30);padding-top:8px'>
         <div class='serif' style='font-weight:600;font-size:19px;line-height:22px'>{escape(title.split(' ranked ')[0])}<span style='color:{TAN}'>/</span></div>
         <div class='mono' style='font-size:11px;line-height:15px'>{escape(desc)}</div></div>"""
     return page(f"""<div class='frame' style='width:{W}px;height:{H}px'>
@@ -458,7 +458,7 @@ for mode in ['dark', 'light']:
     base = OUT/f'hero-{mode}-base.png'
     shoot(f'hero-{mode}-base', hero(mode))
     try:
-        kinetic.build(base, OUT/f'hero-{mode}.png', ink='#e4c5ef' if mode == 'dark' else '#633d70')
+        kinetic.build(base, OUT/f'hero-{mode}.png', ink='#cbe3c2' if mode == 'dark' else '#416846')
     finally:
         base.unlink(missing_ok=True)
     shoot(f'fastfetch-{mode}', fastfetch(mode))
