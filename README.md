@@ -3,9 +3,9 @@
   Directly adapted from github.com/rjdotdev/rjdotdev: HTML/CSS panel renderer, layout system,
   vendored OFL fonts, fastfetch panel, public-repo cards, contribution heatmap and footer.
   All wording, links, live data and artwork are nullure's.
-  Transparent assets (steel-blue figure, muted blue accent), with separate light and dark ink palettes. The oversized kinetic
-  typography has been removed: the hero carries a static text label for
-  Artificial Intelligence / OSINT / CyberSecurity.
+  Transparent assets (ice-blue accent and cool ivory figure), with separate light and dark ink palettes.
+  The hero uses the ghosted Fraunces kinetic wordmark adapted from rjdotdev's animation:
+  Artificial Intelligence / OSINT / Cybersecurity. The APNG loops with Bayer-dither transitions.
   Art + panels: assets/*.png (rendered by _src/build.py from live GitHub data).
   Live panels and heatmap: refreshed daily by .github/workflows/dossier.yml
   Extended dossier: metrics are extracted as data from the legacy generator and rendered using the same HTML/CSS panel renderer; no legacy artwork is displayed.
@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/nullure">
-    <picture><source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.png"><img src="./assets/hero-dark.png" width="100%" alt="nullure · @nullure · Morven. Artificial Intelligence · OSINT · CyberSecurity. My bugs are many, my fixes are none."></picture>
+    <picture><source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.png"><img src="./assets/hero-dark.png" width="100%" alt="nullure · @nullure · Morven. Artificial Intelligence · OSINT · Cybersecurity. My bugs are many, my fixes are none."></picture>
   </a>
 </p>
 

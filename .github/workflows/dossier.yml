@@ -8,6 +8,7 @@ on:
     branches: [napoleon-dossier]
     paths:
       - _src/build.py
+      - _src/kinetic.py
       - _src/fonts/**
       - _src/artwork.py
       - README.md
@@ -39,6 +40,15 @@ jobs:
                   path = Path(f'assets/{name}-{mode}.png')
                   with Image.open(path) as im:
                       assert im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] == 0, f'{path} is not transparent'
+                      if name == 'hero':
+                          assert im.n_frames == 48 and im.info.get('loop') == 0, f'{path} has no complete animation'
+                          holds = []
+                          for frame in range(im.n_frames):
+                              im.seek(frame)
+                              assert im.getchannel('A').getextrema()[0] == 0, f'{path} frame {frame} is opaque'
+                              if im.info.get('duration', 0) >= 1300:
+                                  holds.append(im.tobytes())
+                          assert len(holds) == 3 and len(set(holds)) == 3, f'{path} does not rotate through three distinct phrases'
               for name in ('contrib',):
                   ET.parse(f'assets/{name}-{mode}.svg')
           PY
